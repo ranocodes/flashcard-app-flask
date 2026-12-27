@@ -1,0 +1,18 @@
+{% extends "base.html" %} {% block content %}
+<h1>{{ deck.name }}</h1>
+<form method="post" action="{{ url_for('create_card', deck_id=deck.id) }}">
+  <input name="question" placeholder="Question" required />
+  <textarea name="answer" placeholder="Answer" required></textarea>
+  <button>Add card</button>
+</form>
+<ul>
+  {% for card in cards %}
+  <li>
+    <strong>{{ card.question }}</strong><br />
+    {{ card.answer }}
+  </li>
+  {% else %}
+  <li>No cards yet.</li>
+  {% endfor %}
+</ul>
+{% endblock %}

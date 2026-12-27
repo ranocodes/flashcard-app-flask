@@ -55,3 +55,32 @@ def create_deck():
         db.execute("INSERT INTO decks (name) VALUES (?)", (name,))
         db.commit()
     return redirect(url_for("index")) 
+
+def get_deck(deck_id):
+    deck = get_db().execute(
+        "SELECT * FROM decks WHERE id = ?", (deck_id,)).fetchone()
+    if deck is None:
+        abort(404)
+    return deck
+
+
+@app.route("/decks/<int:deck_id>")
+def show_deck(deck_id):
+    deck = get_deck(deck_id)
+    cards = get_db().execute(
+        "SELECT * FROM cards WHERE deck_id = ? ORDER BY id",
+        (deck_id,)).fetchall()
+    return render_template("deck.html", deck=deck, cards=cards)
+   
+@app.route("/decks/<int:deck_id>/cards", methods=["POST"])
+def create_card(check_id):
+    get_deck(deck_id)
+    question = request.form["question"].strip()
+    answer = request.form["answer"].strip()
+    if question and answer:
+        db = get_db()
+        db.execute(
+            "INSERT INTO cards (deck_id, question, answer) "
+            "VALUES (?, ?, ?)", (deck_id, question, answer))
+        db.commit()
+    return redirect(url_for("show_deck", deck_id=deck_id))
