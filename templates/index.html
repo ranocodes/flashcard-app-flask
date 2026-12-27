@@ -1,6 +1,15 @@
-{% extends "base.html" %} 
-
-{% block content%}
+{% extends "base.html" %}
+{% block content %}
 <h1>Your decks</h1>
-<p>No decks yet.</p>
+<form method="post" action="{{ url_for('create_deck') }}">
+<input name="name" placeholder="New deck name" required>
+<button>Add deck</button>
+</form>
+<ul>
+{% for deck in decks %}
+<li>{{ deck.name }}</li>
+{% else %}
+<li>No decks yet. Add your first one above.</li>
+{% endfor %}
+</ul>
 {% endblock %}

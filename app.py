@@ -1,6 +1,6 @@
 import sqlite3
 
-from flask import Flask, g, render_template
+from flask import (Flask, abort, g, redirect, render_template,request, url_for)
 
 app = Flask(__name__)
 DATABASE = "flashcards.db"
@@ -43,4 +43,15 @@ with app.app_context():
     
 @app.route("/")
 def index():
-    return render_template("index.html")
+    decks = get_db().execute(
+        "SELECT * FROM decks ORDER BY name").fetchall()
+    return render_template("index.html", decks=decks)
+
+@app.route("/decks", methods=["POST"])
+def create_deck():
+    name = request.form["name"].strip()
+    if name:
+        db = get_db()
+        db.execute("INSERT INTO decks (name) VALUES (?)", (name,))
+        db.commit()
+    return redirect(url_for("index")) 
