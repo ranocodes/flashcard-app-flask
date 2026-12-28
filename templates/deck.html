@@ -9,7 +9,8 @@
   {% for card in cards %}
   <li>
     <strong>{{ card.question }}</strong><br />
-    {{ card.answer }}
+    {{ card.answer }}<br />
+    <a href="{{ url_for('edit_card', card_id=card.id) }}">Edit</a>
   </li>
   {% else %}
   <li>No cards yet.</li>

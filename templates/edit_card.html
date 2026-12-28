@@ -1,0 +1,9 @@
+{% extends "base.html" %} {% block content %}
+<h1>Edit card</h1>
+
+<form method="post">
+  <input name="question" value="{{ card.question }}" required />
+  <textarea name="answer" required> {{ card.answer }}</textarea>
+  <button>Save</button>
+</form>
+{% endblock %}

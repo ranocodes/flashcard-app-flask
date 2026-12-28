@@ -1,6 +1,6 @@
 import sqlite3
 
-from flask import (Flask, abort, g, redirect, render_template,request, url_for)
+from flask import Flask, abort, g, redirect, render_template, request, url_for
 
 app = Flask(__name__)
 DATABASE = "flashcards.db"
@@ -27,13 +27,13 @@ def init_db():
             name TEXT NOT NULL
         );
         CREATE TABLE IF NOT EXISTS cards(
-            id ITEGER PRIMARY KEY,
+            id INTEGER PRIMARY KEY,
             deck_id INTEGER NOT NULL
             REFERENCES decks(id) ON DELETE CASCADE,
             question TEXT NOT NULL,
             answer TEXT NOT NULL,
             got INTEGER NOT NULL DEFAULT 0,
-           missed INTEGER NOT NULL DEFAULT 0 
+            missed INTEGER NOT NULL DEFAULT 0 
         );
         """
     )
@@ -63,7 +63,6 @@ def get_deck(deck_id):
         abort(404)
     return deck
 
-
 @app.route("/decks/<int:deck_id>")
 def show_deck(deck_id):
     deck = get_deck(deck_id)
@@ -73,7 +72,7 @@ def show_deck(deck_id):
     return render_template("deck.html", deck=deck, cards=cards)
    
 @app.route("/decks/<int:deck_id>/cards", methods=["POST"])
-def create_card(check_id):
+def create_card(deck_id):
     get_deck(deck_id)
     question = request.form["question"].strip()
     answer = request.form["answer"].strip()
@@ -84,3 +83,27 @@ def create_card(check_id):
             "VALUES (?, ?, ?)", (deck_id, question, answer))
         db.commit()
     return redirect(url_for("show_deck", deck_id=deck_id))
+
+def get_card(card_id):
+    card = get_db().execute(
+        "SELECT * FROM cards WHERE id = ?", (card_id,)).fetchone()
+    if card is None:
+        abort(404)
+    return card
+
+@app.route("/cards/<int:card_id>/edit", methods=["GET", "POST"])
+def edit_card(card_id):
+    card = get_card(card_id)
+    if request.method == "POST":
+        question = request.form["question"].strip()
+        answer = request.form["answer"].strip()
+        if question and answer:
+            db = get_db()
+            db.execute(
+                "UPDATE cards SET question = ?, answer = ? "
+                "WHERE id = ?", (question, answer, card_id))
+            db.commit()
+            return redirect(
+                url_for("show_deck", deck_id=card["deck_id"])
+            )
+    return render_template("edit_card.html", card=card)
