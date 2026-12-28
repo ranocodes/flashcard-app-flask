@@ -11,9 +11,19 @@
     <strong>{{ card.question }}</strong><br />
     {{ card.answer }}<br />
     <a href="{{ url_for('edit_card', card_id=card.id) }}">Edit</a>
+    <form method="post" action="{{ url_for('delete_card', card_id=card.id) }}">
+      <button>Delete</button>
+    </form>
   </li>
   {% else %}
   <li>No cards yet.</li>
   {% endfor %}
 </ul>
+<form
+  method="post"
+  action="{{ url_for('delete_deck', deck_id=deck.id) }}"
+  onsubmit="return confirm('Delete this deck and its cards?');"
+>
+  <button>Delete deck</button>
+</form>
 {% endblock %}

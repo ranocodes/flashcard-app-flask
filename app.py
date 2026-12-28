@@ -107,3 +107,20 @@ def edit_card(card_id):
                 url_for("show_deck", deck_id=card["deck_id"])
             )
     return render_template("edit_card.html", card=card)
+
+@app.route("/cards/<int:card_id>/delete", methods=["POST"])
+def delete_card(card_id):
+    card = get_card(card_id)
+    db = get_db()
+    db.execute("DELETE FROM cards WHERE id = ?", (card_id,))
+    db.commit()
+    return redirect(url_for("show_deck", deck_id=card["deck_id"]))
+
+@app.route("/decks/<int:deck_id>/delete", methods=["POST"])
+def delete_deck(deck_id):
+    get_card(deck_id)
+    db = get_db()
+    db.execute("DELETE FROM decks WHERE id = ?", (deck_id,))
+    db.commit()
+    return redirect(url_for("index"))
+
