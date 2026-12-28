@@ -1,0 +1,12 @@
+{% extends "base.html" %} {% block content %}
+<h1>{{ deck.name }}</h1>
+<p>Cards left: {{ left }}</p>
+<div class="card-face">{{ card.question }}</div>
+<details>
+  <summary>Show answer</summary>
+  <div class="card-face">{{ card.answer }}</div>
+</details>
+<form method="post" action="{{ url_for('next_card', deck_id=deck.id) }}">
+  <button>Next</button>
+</form>
+{% endblock %}

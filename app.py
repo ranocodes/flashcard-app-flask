@@ -1,8 +1,10 @@
 import sqlite3
+import random
 
-from flask import Flask, abort, g, redirect, render_template, request, url_for
+from flask import Flask, abort, g, redirect, render_template, request, url_for, session
 
 app = Flask(__name__)
+app.config["SECRET_KEY"] = "dev-only-change-me"
 DATABASE = "flashcards.db"
 
 def get_db():
@@ -124,3 +126,39 @@ def delete_deck(deck_id):
     db.commit()
     return redirect(url_for("index"))
 
+@app.route("/decks/<int:deck_id>/study/start", methods=["POST"])
+def start_study(deck_id):
+    get_deck(deck_id)
+    rows = get_db().execute(
+            "SELECT id FROM cards WHERE deck_id = ?", (deck_id,)).fetchall()
+    queue = [row["id"] for row in rows]
+    random.shuffle(queue)
+    session["deck_id"] = deck_id
+    session["queue"] = queue
+    return redirect(url_for("study", deck_id=deck_id))
+
+@app.route("/decks/<int:deck_id>/study")
+def study(deck_id):
+    deck = get_deck(deck_id)
+    if session.get("deck_id") != deck_id:
+        return redirect(url_for("show_deck", deck_id=deck_id))
+    
+    queue = session["queue"]
+    card = None
+    while queue and card is None:
+        card = get_db().execute(
+            "SELECT * FROM cards WHERE id = ?", (queue[0],)).fetchone()
+    if card is None: 
+        queue.pop(0)
+    session["queue"] = queue
+    
+    if card is None:
+        return render_template("done.html", deck=deck)
+    return render_template(
+        "study.html", deck=deck, card=card, left=len(queue))
+
+@app.route("/decks/<int:deck_id>/study/next", methods=["POST"])
+def next_card(deck_id):
+    if session.get("deck_id") == deck_id and session["queue"]:
+        session["queue"] = session["queue"][1:]
+    return redirect(url_for("study", deck_id=deck_id))

@@ -1,5 +1,8 @@
 {% extends "base.html" %} {% block content %}
 <h1>{{ deck.name }}</h1>
+<form method="post" action="{{ url_for('start_study', deck_id=deck.id) }}">
+  <button>Study this deck</button>
+</form>
 <form method="post" action="{{ url_for('create_card', deck_id=deck.id) }}">
   <input name="question" placeholder="Question" required />
   <textarea name="answer" placeholder="Answer" required></textarea>
